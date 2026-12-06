@@ -19,18 +19,22 @@ export function scanBlockReason(state, site) {
   return null;
 }
 
-/** The one-line readout a finished scan prints under the site's name. */
+/** The one-line readout a finished scan prints under the site's name.
+ * Kept short on purpose: the full "found X" announcement lives in the
+ * toast rail and the discovery log, so a long status pill can no longer
+ * stretch across a neighbouring label (panel R1: the FROZEN SIGNAL pill
+ * reached the SOLAR STORM label). */
 export function scanReadout(site) {
   if (!site.resource) return site.blurb;
   const res = RESOURCES[site.resource];
-  return `+${site.amount} ${res.name} — ${site.discovery ? `found ${site.discovery}` : site.blurb}`;
+  return `+${site.amount} ${res.name}`;
 }
 
 /** The advice line the HUD shows while the pilot picks a route. */
 export function scanAdvice(state) {
   if (state.scanTarget) return `Scanning ${state.scanTarget.name}… ${Math.round(state.scanProgress * 100)}%`;
   if (state.scanNote) return state.scanNote;
-  const site = state.sites.find((s) => s.revealed && !s.scanned && s.kind !== 'home' && s.kind !== 'depot' && siteInScanRange(state.ship, s));
+  const site = state.sites.find((s) => s.revealed && !s.scanned && s.kind !== 'home' && siteInScanRange(state.ship, s));
   if (site) return `In range: ${site.name} — press E to scan (${FUEL.scanCost} fuel)`;
   return 'Click a planet to set a course — E scans when you arrive';
 }

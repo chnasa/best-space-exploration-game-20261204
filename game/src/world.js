@@ -45,7 +45,7 @@ export function createWorld(random, log) {
     time: 0, score: 0, credits: 40, scannedCount: 0, discoveries: [],
     contractsDone: [], bankedTotal: 0, status: 'flying',
     targetId: null, scanTarget: null, scanProgress: 0, scanNote: '',
-    trauma: 0, flash: 0, strandedTimer: 0, hullWarned: false,
+    trauma: 0, flash: 0, strandedTimer: 0, hullWarned: false, dockCooldown: 0,
     endReason: '', endCause: '', bestDiscovery: '—',
   };
 
@@ -206,7 +206,11 @@ export function createWorld(random, log) {
     let bestD = Infinity;
     for (let i = 0; i < sites.length; i += 1) {
       const s = sites[i];
-      if (!s.revealed || s.scanned || s.kind === 'home' || s.kind === 'depot') continue;
+      // Every site except home can be scanned — including the depot, whose
+      // FLARE LOG is the 11th unique discovery. (Before this fix the depot
+      // was excluded, so only 10 of the 11 named discoveries were findable
+      // while the HUD showed a smaller total.)
+      if (!s.revealed || s.scanned || s.kind === 'home') continue;
       const d = dist(ship.x, ship.y, s.x, s.y) - s.r;
       if (d < SCAN_RANGE && d < bestD) { best = s; bestD = d; }
     }
@@ -218,14 +222,18 @@ export function createWorld(random, log) {
     let bestD = Infinity;
     for (let i = 0; i < sites.length; i += 1) {
       const s = sites[i];
-      if (!s.revealed || s.kind === 'home' || s.kind === 'depot') continue;
+      if (!s.revealed || s.kind === 'home') continue;
       const d = dist(ship.x, ship.y, s.x, s.y);
       if (d < bestD) { best = s; bestD = d; }
     }
     return best;
   }
 
-  /** Bank everything in the hold at the home port and refuel the ship. */
+  /** Bank everything in the hold at the home port and refuel the ship.
+   * Docking with a contract done ends the charter (MISSION COMPLETE).
+   * Docking early, with no contract done, only resupplies: the ship is
+   * pushed clear of the dock with a short re-dock cooldown and the same
+   * charter continues — the run does NOT end. */
   function dockAtHomePort() {
     const value = cargoValue(cargo);
     state.scanTarget = null;
@@ -248,13 +256,26 @@ export function createWorld(random, log) {
       state.endReason = 'MISSION COMPLETE';
       state.endCause = `${state.contractsDone.length} contract${state.contractsDone.length > 1 ? 's' : ''} done — ${state.scannedCount} sites charted, best find ${state.bestDiscovery}`;
       log.add(`Docked at AURELIA PRIME — banked ${value} cr of cargo`, state);
-    } else {
-      state.status = 'docked';
-      state.endReason = 'CHARTER PAUSED';
-      state.endCause = 'Returned early with no contract done — the charter is still open';
-      log.add('Docked at AURELIA PRIME — resupplied, charter still open', state);
+      return events | EVENT_OVER;
     }
-    return events | EVENT_OVER;
+    // Early dock: resupply, then push the ship clear of the dock so the
+    // next step does not re-dock it instantly, and block re-docking for
+    // 2 s. The charter goes on; the player chooses when to end it by
+    // finishing a contract and docking again.
+    const home = homeSite();
+    let dx = ship.x - home.x;
+    let dy = ship.y - home.y;
+    const d = Math.hypot(dx, dy) || 1;
+    dx /= d; dy /= d;
+    ship.x = home.x + dx * (DOCK_RANGE + 40);
+    ship.y = home.y + dy * (DOCK_RANGE + 40);
+    ship.vx = dx * 60;
+    ship.vy = dy * 60;
+    state.dockCooldown = 2;
+    state.targetId = null;
+    log.add('Docked at AURELIA PRIME — resupplied, charter still open', state);
+    addPopup(ship.x, ship.y - 56, 'RESUPPLIED — charter continues', '#2f9e5f');
+    return events;
   }
 
   function refuelAtDepot() {
@@ -279,7 +300,7 @@ export function createWorld(random, log) {
     state.discoveries = []; state.contractsDone = []; state.bankedTotal = 0;
     state.status = 'flying'; state.targetId = null; state.scanTarget = null;
     state.scanProgress = 0; state.scanNote = ''; state.trauma = 0; state.flash = 0;
-    state.strandedTimer = 0; state.hullWarned = false;
+    state.strandedTimer = 0; state.hullWarned = false; state.dockCooldown = 0;
     state.endReason = ''; state.endCause = ''; state.bestDiscovery = '—';
     log.clear();
     log.add('Charter opened — chart the dark, bring back the light', state);
@@ -319,7 +340,7 @@ export function createWorld(random, log) {
       if (target) {
         const auto = autopilotThrust(ship, target);
         if (auto) { tx = auto.x; ty = auto.y; }
-        else if (!target.scanned && target.kind !== 'home' && target.kind !== 'depot'
+        else if (!target.scanned && target.kind !== 'home'
           && Math.hypot(ship.vx, ship.vy) <= 40) {
           scanSite();
         }
@@ -393,9 +414,11 @@ export function createWorld(random, log) {
       events |= refuelAtDepot();
     }
 
-    // Docking home ends the run with the ledger.
+    // Docking home ends the run with the ledger — but only after a
+    // contract is done; an early dock just resupplies (see dockAtHomePort).
     const home = homeSite();
-    if (dist(ship.x, ship.y, home.x, home.y) < DOCK_RANGE && Math.hypot(ship.vx, ship.vy) < DOCK_MAX_SPEED) {
+    if (state.dockCooldown > 0) state.dockCooldown -= dt;
+    if (state.dockCooldown <= 0 && dist(ship.x, ship.y, home.x, home.y) < DOCK_RANGE && Math.hypot(ship.vx, ship.vy) < DOCK_MAX_SPEED) {
       return events | dockAtHomePort();
     }
 

@@ -1,4 +1,4 @@
-# STARLIGHT CHARTER — chart 12 named worlds, 6 contracts, 4 hazards, 8 discoveries, fuel-or-turn-back on every route
+# STARLIGHT CHARTER — chart 12 named worlds, 6 contracts, 4 hazards, 11 discoveries, fuel-or-turn-back on every route
 
 [![make.fun](https://img.shields.io/badge/make.fun-bounty-blue)](https://make.fun/c/best-space-exploration-game-20261204-1200)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -22,6 +22,12 @@ http://localhost:8080). No network, no build step, keyboard + mouse.
 - **E** — scan a site in range (2 fuel, 0.7 s channel)
 - **P** — pause, **R** — fly again, **Space / click** — launch
 
+**How to win — MISSION COMPLETE:** finish any contract, then dock at
+AURELIA PRIME (home port). Contracts pay for scanning sites and banking
+cargo home; scan a "?" site with E to reveal one of the 11 discoveries.
+Docking early with no contract done does not end the run — it banks your
+cargo, refuels the ship, and the charter goes on.
+
 ## What's inside
 
 - **12 named worlds and sites** — Aurelia Prime (home port), Emberfall,
@@ -35,10 +41,12 @@ http://localhost:8080). No network, no build step, keyboard + mouse.
 - **4 hazards** — solar storm (blocks scans), asteroid field (hull hits at
   speed), radiation belt (fuel burns twice as fast), gravity maw (pulls
   your ship off course).
-- **8 unique discoveries** — Ancient Beacon, Void Whale Song, Derelict
+- **11 unique discoveries** — Ancient Beacon, Void Whale Song, Derelict
   Freighter, Crystal Garden, First Light Relic, Frozen Signal, Star Map
-  Fragment, and The Long Dark itself — each logged in the discovery log
-  with its SOL stamp.
+  Fragment, Hollow Core Map, Maw Survey, Flare Log, and The Long Dark
+  itself — each logged in the discovery log with its SOL stamp. Every
+  one can be found in a single run: scan the depot too, its flare log
+  counts.
 - **Fuel = time = life**: every burn costs fuel, the tank drains slowly
   even while coasting, depots are rare. Run dry beyond depot range and
   the rescue costs 100 credits.

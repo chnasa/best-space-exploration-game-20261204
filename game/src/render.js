@@ -152,7 +152,9 @@ export function createRenderer(canvas, random) {
     // Label: name above, status below — "?" until scanned, yield after.
     text(site.name, x, y - site.r - 26, 17, PALETTE.ink, 'center', true);
     // Status line under the planet, on a cream pill so it stays readable
-    // even when the ship hovers over it.
+    // even when the ship hovers over it — unless the ship is right on the
+    // site, in which case the pill would sit under the hull: hide it then
+    // (the yield is already in the toast rail and the discovery log).
     const statusY = y + site.r + 24;
     let statusText = null;
     let statusColor = PALETTE.ink;
@@ -160,7 +162,8 @@ export function createRenderer(canvas, random) {
     else if (site.kind === 'depot') { statusText = 'DEPOT — refuel 25 cr'; }
     else if (!site.scanned) { statusText = '?  UNSCANNED'; statusColor = PALETTE.danger; }
     else if (site.resource) { statusText = scanReadout(site); }
-    if (statusText) {
+    const shipNear = Math.hypot(state.ship.x - x, state.ship.y - y) < 100;
+    if (statusText && !shipNear) {
       context.font = `14px ${FONT}`;
       const w = context.measureText(statusText).width;
       context.fillStyle = 'rgba(255,248,230,0.88)';
@@ -263,9 +266,24 @@ export function createRenderer(canvas, random) {
       context.fill();
     }
     context.globalAlpha = 1;
-    for (const pop of state.popups) {
+    // Toast rail: popups (discoveries, contracts, resupply) render as a
+    // fixed strip of cream pills just under the HUD — never at the ship or
+    // site position, so a toast can no longer cover a planet label, the
+    // ship, or another label (panel R1: the "+10 SURVEY DATA" toast sat on
+    // the planet name it announced).
+    for (let i = 0; i < state.popups.length; i += 1) {
+      const pop = state.popups[i];
       context.globalAlpha = Math.min(1, pop.life);
-      text(pop.text, pop.x, pop.y, 18, pop.color, 'center', true);
+      context.font = `700 17px ${FONT}`;
+      const w = context.measureText(pop.text).width;
+      const y = 92 + i * 32;
+      context.fillStyle = 'rgba(255,248,230,0.95)';
+      roundRect(context, FIELD.width / 2 - w / 2 - 12, y - 20, w + 24, 28, 14);
+      context.fill();
+      context.strokeStyle = PALETTE.panelEdge;
+      context.lineWidth = 1.5;
+      context.stroke();
+      text(pop.text, FIELD.width / 2, y, 17, pop.color, 'center', true);
     }
     context.globalAlpha = 1;
   }
@@ -295,8 +313,8 @@ export function createRenderer(canvas, random) {
     text(`CARGO ${state.cargo.HELION + state.cargo.CRYSTAL + state.cargo.DATA}/${CARGO.max}`, 480, 58, 18, PALETTE.ink, 'left', true);
     text(`CREDITS ${state.credits}`, 680, 34, 20, PALETTE.ink, 'left', true);
     text(`SCORE ${state.score}`, 680, 58, 20, PALETTE.ink, 'left', true);
-    text(`SITES ${state.scannedCount}/12`, 900, 34, 18, PALETTE.ink, 'left', true);
-    text(`FINDS ${state.discoveries.length}/8`, 900, 58, 18, PALETTE.ink, 'left', true);
+    text(`SITES ${state.scannedCount}/11`, 900, 34, 18, PALETTE.ink, 'left', true);
+    text(`FINDS ${state.discoveries.length}/11`, 900, 58, 18, PALETTE.ink, 'left', true);
     text(`BEST ${best}`, 1080, 34, 18, PALETTE.muted, 'left', true);
     text(`HULL ${Math.round(ship.hull)}%`, 1080, 58, 18, ship.hull < 40 ? PALETTE.danger : PALETTE.ink, 'left', true);
 
@@ -392,9 +410,12 @@ export function createRenderer(canvas, random) {
     if (screen === SCREEN_TITLE) {
       drawPanel('STARLIGHT CHARTER', [
         'Chart the dark, bring back the light.',
-        'Fly to a planet, scan it, haul its riches home before the fuel runs out.',
-        '12 named worlds  •  6 contracts  •  4 hazards  •  8 discoveries',
+        'WIN: finish any contract, then dock at AURELIA PRIME.',
+        'Contracts pay for scanning sites and banking cargo home.',
+        'Scan "?" sites with E to reveal discoveries — 11 to find.',
+        '12 named worlds  •  6 contracts  •  4 hazards  •  11 discoveries',
         'Arrows / WASD thrust  •  Click a planet to set course  •  E scans',
+        'Fuel is life — dock home or at a depot before the tank runs dry.',
         `Best run: ${best} points`,
       ], 'Press Space or click to LAUNCH', '#f2b13c');
       return;
@@ -405,7 +426,7 @@ export function createRenderer(canvas, random) {
     } else if (screen === SCREEN_OVER) {
       const lines = [
         `SCORE ${state.score}   •   CREDITS ${state.credits}`,
-        `Sites charted ${state.scannedCount}/12   •   Discoveries ${state.discoveries.length}/8`,
+        `Sites charted ${state.scannedCount}/11   •   Discoveries ${state.discoveries.length}/11`,
         `Contracts done ${state.contractsDone.length}/6   •   Cargo banked ${state.bankedTotal}`,
         `Best find: ${state.bestDiscovery}`,
         state.endCause,

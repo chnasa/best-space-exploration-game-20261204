@@ -49,7 +49,7 @@ export const RESOURCES = {
  * `hidden` sites do not show until another scan reveals them.
  */
 export const SITES = [
-  { id: 'aurelia', name: 'AURELIA PRIME', kind: 'home', x: 640, y: 606, r: 56, color: '#f2b13c', ring: '#c98a1b', resource: null, amount: 0, discovery: null, blurb: 'Home port — dock here to bank cargo and end a charter.' },
+  { id: 'aurelia', name: 'AURELIA PRIME', kind: 'home', x: 640, y: 606, r: 56, color: '#f2b13c', ring: '#c98a1b', resource: null, amount: 0, discovery: null, blurb: 'Home port — dock to bank cargo and refuel; with a contract done, docking ends the charter.' },
   { id: 'emberfall', name: 'EMBERFALL', kind: 'planet', x: 296, y: 214, r: 48, color: '#e8542f', ring: '#f2a03c', resource: 'HELION', amount: 8, discovery: 'FIRST LIGHT RELIC', blurb: 'A lava world that still burns with the system\u2019s first sunrise.' },
   { id: 'tideglass', name: 'TIDEGLASS', kind: 'planet', x: 984, y: 178, r: 52, color: '#2f9fd8', ring: '#8fd0f0', resource: 'DATA', amount: 10, discovery: 'FROZEN SIGNAL', blurb: 'An ocean world whose tides spell out a frozen signal.' },
   { id: 'kess', name: 'KESS HOLLOW MOON', kind: 'moon', x: 176, y: 486, r: 34, color: '#9aa3ad', ring: '#d7dde2', resource: 'HELION', amount: 5, discovery: 'HOLLOW CORE MAP', blurb: 'A mined-out moon, hollow as a drum, still rich in seams.' },
@@ -58,8 +58,8 @@ export const SITES = [
   { id: 'palechoir', name: 'PALE CHOIR', kind: 'planet', x: 884, y: 522, r: 44, color: '#cfe6f2', ring: '#ffffff', resource: 'CRYSTAL', amount: 8, discovery: 'CRYSTAL GARDEN', blurb: 'Ice plains that sing when the wind crosses the crystal fields.' },
   { id: 'flare', name: 'SOLAR FLARE STATION', kind: 'depot', x: 118, y: 176, r: 36, color: '#f2d13c', ring: '#fff3b0', resource: null, amount: 0, discovery: 'FLARE LOG', blurb: 'A refuelling depot — 25 credits fills the tank.' },
   { id: 'relic', name: 'WHISPER RELIC', kind: 'relic', x: 700, y: 168, r: 30, color: '#8a5cff', ring: '#d3bfff', resource: 'DATA', amount: 6, discovery: 'ANCIENT BEACON', blurb: 'A whispering monolith older than every chart.' },
-  { id: 'bloom', name: 'BLOOM NEBULA', kind: 'nebula', x: 1124, y: 118, r: 58, color: '#f28ab8', ring: '#ffd3e8', resource: 'DATA', amount: 12, discovery: 'VOID WHALE SONG', blurb: 'A flowering nebula where void whales sing in radio.' },
-  { id: 'maw', name: 'GRAVITY MAW', kind: 'hazard', x: 420, y: 528, r: 38, color: '#5a3a8a', ring: '#b08ae8', resource: 'HELION', amount: 4, discovery: 'MAW SURVEY', blurb: 'A black pit that pulls at every passing hull.' },
+  { id: 'bloom', name: 'BLOOM NEBULA', kind: 'nebula', x: 1124, y: 172, r: 58, color: '#f28ab8', ring: '#ffd3e8', resource: 'DATA', amount: 12, discovery: 'VOID WHALE SONG', blurb: 'A flowering nebula where void whales sing in radio.' },
+  { id: 'maw', name: 'GRAVITY MAW', kind: 'hazard', x: 420, y: 470, r: 38, color: '#5a3a8a', ring: '#b08ae8', resource: 'HELION', amount: 4, discovery: 'MAW SURVEY', blurb: 'A black pit that pulls at every passing hull.' },
   { id: 'longdark', name: 'THE LONG DARK', kind: 'hidden', x: 150, y: 320, r: 42, color: '#2f4a6b', ring: '#9fc3e8', resource: 'CRYSTAL', amount: 14, discovery: 'THE LONG DARK', blurb: 'The hidden site the beacon was pointing at all along.', hidden: true },
 ];
 
@@ -68,10 +68,10 @@ export const SITES = [
  * the asteroid field punishes speed, the maw pulls, radiation burns fuel.
  */
 export const HAZARDS = [
-  { id: 'storm', name: 'SOLAR STORM', x: 780, y: 340, r: 108, color: '#f2a03c', rule: 'storm', text: 'SOLAR STORM — scans blocked, fuel drains fast' },
+  { id: 'storm', name: 'SOLAR STORM', x: 780, y: 380, r: 108, color: '#f2a03c', rule: 'storm', text: 'SOLAR STORM — scans blocked, fuel drains fast' },
   { id: 'asteroids', name: 'ASTEROID FIELD', x: 520, y: 296, r: 118, color: '#8a6a3a', rule: 'asteroids', text: 'ASTEROID FIELD — slow down or the hull takes hits' },
   { id: 'radiation', name: 'RADIATION BELT', x: 884, y: 522, r: 118, color: '#7c5cff', rule: 'radiation', text: 'RADIATION BELT — fuel burns twice as fast here' },
-  { id: 'maw', name: 'GRAVITY MAW', x: 420, y: 528, r: 130, color: '#5a3a8a', rule: 'gravity', text: 'GRAVITY MAW — it pulls your ship off course' },
+  { id: 'maw', name: 'GRAVITY MAW', x: 420, y: 470, r: 130, color: '#5a3a8a', rule: 'gravity', text: 'GRAVITY MAW — it pulls your ship off course' },
 ];
 
 /** Six charter contracts: the structured goals that pay the charter. */
